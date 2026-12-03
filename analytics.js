@@ -13,10 +13,15 @@
   window.gtag('js', new Date());
   window.gtag('config', GA_ID, { send_page_view: true });
 
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
-  document.head.appendChild(s);
+  // Inject gtag.js after window.load so a slow Google response never delays the page's own load handlers.
+  // Events queue in dataLayer meanwhile.
+  function loadGtag() {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') { loadGtag(); } else { window.addEventListener('load', loadGtag); }
 
   var LEAD_HOOKS = [
     'contractmotion-signal-audit',

@@ -25,6 +25,7 @@ describe('analytics.js (GA4 G-52NGPQ9QZZ)', () => {
     load(jest.fn());
     const cfg = window.dataLayer.map((a) => Array.from(a)).find((a) => a[0] === 'config');
     expect(cfg[1]).toBe('G-52NGPQ9QZZ');
+    window.dispatchEvent(new Event('load'));
     expect(document.head.querySelector('script').src).toBe('https://www.googletagmanager.com/gtag/js?id=G-52NGPQ9QZZ');
   });
 
