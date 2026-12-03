@@ -42,13 +42,22 @@ describe('analytics.js (GA4 G-52NGPQ9QZZ)', () => {
 
   test('subscribe webhook is newsletter_signup, other URLs fire nothing, rejections pass through', async () => {
     const ev = load(jest.fn().mockResolvedValue({ ok: true }));
-    await window.fetch('https://entagency.app.n8n.cloud/webhook/contractmotion-subscribe');
-    await window.fetch('https://example.com/other');
+    await window.fetch('https://entagency.app.n8n.cloud/webhook/contractmotion-subscribe', { method: 'POST' });
+    await window.fetch('https://example.com/other', { method: 'POST' });
     await flush();
     expect(ev().map((e) => e[1])).toEqual(['newsletter_signup']);
 
     load(jest.fn().mockRejectedValue(new Error('net')));
-    await expect(window.fetch('https://entagency.app.n8n.cloud/webhook/healthcare-referral-intake')).rejects.toThrow('net');
+    await expect(window.fetch('https://entagency.app.n8n.cloud/webhook/healthcare-referral-intake', { method: 'POST' })).rejects.toThrow('net');
+  });
+
+  test('does not fire for GET, other hosts, or look-alike paths', async () => {
+    const ev = load(jest.fn().mockResolvedValue({ ok: true }));
+    await window.fetch('https://entagency.app.n8n.cloud/webhook/contractmotion-signal-audit');
+    await window.fetch('https://evil.example/webhook/contractmotion-signal-audit', { method: 'POST' });
+    await window.fetch('https://entagency.app.n8n.cloud.evil.example/webhook/cm-direct-response-lead', { method: 'POST' });
+    await flush();
+    expect(ev()).toEqual([]);
   });
 
   test('tel: click fires generate_lead phone_click; other links do not', () => {

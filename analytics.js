@@ -24,9 +24,15 @@
     'healthcare-referral-intake'
   ];
 
+  // Exact origin + path match only.
   function hookName(url) {
-    var m = /\/webhook\/([a-z0-9-]+)/i.exec(String(url || ''));
+    var m = /^https:\/\/entagency\.app\.n8n\.cloud\/webhook\/([a-z0-9-]+)\/?(?:[?#].*)?$/.exec(String(url || ''));
     return m ? m[1] : null;
+  }
+
+  function methodOf(input, init) {
+    var m = (init && init.method) || (input && typeof input === 'object' && input.method) || 'GET';
+    return String(m).toUpperCase();
   }
 
   function onWebhookOk(name) {
@@ -41,7 +47,7 @@
     var origFetch = window.fetch;
     window.fetch = function (input, init) {
       var url = typeof input === 'string' ? input : (input && input.url);
-      var name = hookName(url);
+      var name = methodOf(input, init) === 'POST' ? hookName(url) : null;
       var p = origFetch.apply(this, arguments);
       if (name) {
         p.then(function (res) { if (res && res.ok) { try { onWebhookOk(name); } catch (e) {} } }, function () {});
