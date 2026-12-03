@@ -7,6 +7,8 @@
  * Wrapping fetch means every page's form is covered, and a failed webhook never counts as a lead.
  */
 (function () {
+  // Production hosts only (contractmotion.com and its subdomains). Skips localhost, 127.0.0.1, *.up.railway.app, *.pages.dev, previews.
+  if (!/(^|\.)contractmotion\.com$/i.test(location.hostname)) return;
   var GA_ID = 'G-52NGPQ9QZZ';
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };

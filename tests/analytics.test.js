@@ -1,4 +1,7 @@
-/** @jest-environment jsdom */
+/**
+ * @jest-environment jsdom
+ * @jest-environment-options {"url": "https://contractmotion.com/"}
+ */
 const fs = require('fs');
 const path = require('path');
 
@@ -8,19 +11,32 @@ const added = [];
 const realAdd = document.addEventListener.bind(document);
 document.addEventListener = (t, fn, c) => { added.push([t, fn, c]); realAdd(t, fn, c); };
 
-function load(fetchImpl) {
+function load(fetchImpl, host = 'contractmotion.com') {
   while (added.length) { const [t, fn, c] = added.pop(); document.removeEventListener(t, fn, c); }
   document.head.innerHTML = '';
   document.body.innerHTML = '<a id="call" href="tel:+15025550100">Call</a><a id="x" href="/x">x</a>';
   delete window.dataLayer;
+  delete window.gtag;
   window.fetch = fetchImpl;
   // eslint-disable-next-line no-eval
-  window.eval(SRC);
+  window.eval('(function(location){' + SRC + '\n})({ hostname: ' + JSON.stringify(host) + ', pathname: "/" })');
   return () => window.dataLayer.map((a) => Array.from(a)).filter((a) => a[0] === 'event');
 }
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('analytics.js (GA4 G-52NGPQ9QZZ)', () => {
+  test.each(['localhost', '127.0.0.1', 'foo.pages.dev', 'cm-pr-2.up.railway.app', 'contractmotion.com.evil.example'])(
+    'does nothing on non-production host %s', (host) => {
+      load(jest.fn(), host);
+      expect(window.gtag).toBeUndefined();
+      expect(window.dataLayer).toBeUndefined();
+    });
+
+  test('runs on healthcare subdomain', () => {
+    load(jest.fn(), 'healthcare.contractmotion.com');
+    expect(typeof window.gtag).toBe('function');
+  });
+
   test('configures the right measurement ID and loads gtag.js', () => {
     load(jest.fn());
     const cfg = window.dataLayer.map((a) => Array.from(a)).find((a) => a[0] === 'config');
