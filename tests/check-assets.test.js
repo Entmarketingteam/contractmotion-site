@@ -37,6 +37,7 @@ function makeFixtureDir() {
   }
   fs.copyFileSync(path.join(ROOT, 'nginx.conf'), path.join(tmpDir, 'nginx.conf'));
   fs.copyFileSync(path.join(ROOT, 'script.js'), path.join(tmpDir, 'script.js'));
+  fs.copyFileSync(path.join(ROOT, 'analytics.js'), path.join(tmpDir, 'analytics.js'));
   fs.copyFileSync(path.join(ROOT, 'style.css'), path.join(tmpDir, 'style.css'));
   fs.copyFileSync(path.join(ROOT, 'favicon.ico'), path.join(tmpDir, 'favicon.ico'));
   fs.cpSync(path.join(ROOT, 'images'), path.join(tmpDir, 'images'), { recursive: true });
